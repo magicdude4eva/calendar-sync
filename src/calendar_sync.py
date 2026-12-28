@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from caldav import DAVClient
 from colorlog import ColoredFormatter
 
+from busy_export import export_busy
 from utils import (
     compute_extra_events,
     fetch_all_events,
@@ -45,9 +46,14 @@ def main():
         help="Delete events. Without arguments: cleans up global UID prefix. With comma-separated prefixes: cleans only those prefixes.",
     )
     parser.add_argument(
+        "--export-busy",
+        action="store_true",
+        help="Email selected events for a private copy in Outlook (config: busy_export)",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Simulate import without modifying calendar",
+        help="Simulate import or export without modifying calendar or sending email",
     )
     parser.add_argument(
         "--config",
@@ -156,6 +162,21 @@ def main():
             except Exception as e:
                 logger.error(f"❌ Failed to import feed {feed_config.get('url')}: {e}")
                 failures += 1
+
+    # Export after the import, so that newly imported events are included
+    if args.export_busy:
+        try:
+            source = calendar
+            if source_url := config["busy_export"].get("caldav_url"):
+                # Own client: caldav cannot open a calendar on another host than its client's
+                source_client = DAVClient(
+                    source_url, username=config["username"], password=config["password"]
+                )
+                source = source_client.calendar(url=source_url)
+            export_busy(source, config, dry_run=args.dry_run)
+        except Exception as e:
+            logger.error(f"❌ Busy export failed, nothing recorded as sent: {type(e).__name__}: {e}")
+            failures += 1
 
     if failures:
         logger.error(f"❌ Finished with {failures} error(s)")

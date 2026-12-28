@@ -20,6 +20,21 @@
       "👹 Krampusnacht:5.12.fixed",
       "🎅 Nikolaus:6.12.fixed"
       ],
+    "busy_export": {
+      "categories": ["Work-Block"],
+      "fields": ["title", "location", "notes"],
+      "window_days": 90,
+      "resend_days": 7,
+      "state_file": "/data/busy_export.json",
+      "token": "CHANGE-ME",
+      "to": "you@work.example",
+      "smtp": {
+        "host": "smtp.mailbox.org",
+        "port": 465,
+        "username": "you@mailbox.org",
+        "password": "YOUR_SMTP_APPLICATION_PASSWORD"
+      }
+    },
     "ics_feeds": [
       {
         "url": "https://app.muellapp.com/ical/74418?area_filter=145382%2C145383%2C151900&reminder&day=1&time=18:00",
