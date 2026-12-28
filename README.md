@@ -36,7 +36,7 @@ Unlike subscription-based ICS calendars, this tool **writes events directly into
 Use it on your Synology NAS, a server, or as a cron-triggered Docker container — and never miss a bin collection or Grand Prix again.
 
 
-<video src="https://github.com/user-attachments/assets/59d1b6f4-32ad-4133-8826-021ca2ea3030" autoplay muted loop></video>
+https://github.com/user-attachments/assets/59d1b6f4-32ad-4133-8826-021ca2ea3030
 
 
 ___
@@ -55,6 +55,7 @@ ___
 - 🔍 Event title filtering with regex patterns (include/exclude)
 - 🧹 Optional cleanup of old imported events
 - 📅 Supports emoji mapping for event names
+- 📤 Sync selected events to Outlook as private events, via Power Automate ([how it works](#-private-copies-in-outlook---export-busy))
 - 🛑 Dry run mode to test before writing
 - 🐳 Docker support for simple deployment
 
