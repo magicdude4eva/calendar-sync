@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.6.0] - 2026-12-28
+### Added
+- `--export-busy`: email selected events to a Power Automate flow that mirrors them as private events in Outlook (`busy_export`).
+
+---
+
 ## [v1.4.1] - 2025-11-01
 ### Fixed
 - Fixed edge cases in yearly event expansion for events spanning multiple years.

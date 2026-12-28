@@ -8,5 +8,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./config.json:/app/config.json:ro
+      # State of --export-busy (only needed for that option)
+      - ./data:/data
     # Arguments passed to the ENTRYPOINT defined in the Dockerfile
     command: ["--import"]

@@ -644,6 +644,50 @@ This allows you to add things like:
       ],
 ```
 
+### 📤 Private Copies in Outlook (`--export-busy`)
+
+Mirrors selected events from your CalDAV calendar into a Microsoft 365 calendar, marked as private. calendar-sync emails the list of events and a Power Automate flow in your work account creates and deletes them. The flow setup is in [docs/outlook-busy-blocks.md](docs/outlook-busy-blocks.md).
+
+```json
+"busy_export": {
+  "categories": ["Work-Block"],
+  "fields": ["title", "location", "notes"],
+  "window_days": 90,
+  "resend_days": 7,
+  "state_file": "/data/busy_export.json",
+  "token": "CHANGE-ME",
+  "to": "you@work.example",
+  "smtp": {
+    "host": "smtp.mailbox.org",
+    "port": 465,
+    "username": "you@mailbox.org",
+    "password": "YOUR_SMTP_APPLICATION_PASSWORD"
+  }
+}
+```
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `categories` | Events with one of these categories are sent. Without it, every event in the calendar is sent | all events |
+| `caldav_url` | Calendar to read, using the same login | main `caldav_url` |
+| `fields` | Details to send: `title`, `location`, `notes`. Without `title` the event is called "Private" | all three |
+| `window_days` | How many days ahead to send | `90` |
+| `resend_days` | Send the list again after this many days, even if nothing changed | `7` |
+| `state_file` | Remembers what was sent (times and hashes only). Its folder must exist and be writable | `/data/busy_export.json` |
+| `token` | Long random secret, the same as in the flow | required |
+| `to` | Work address the flow watches | required |
+| `smtp` | Mail server. Port 465 uses TLS, any other port STARTTLS. `from` is optional | required |
+
+```bash
+python src/calendar_sync.py --export-busy --dry-run   # lists the events, sends nothing
+python src/calendar_sync.py --import --export-busy
+```
+
+- Events marked as free or cancelled are not sent. All-day events block the whole day.
+- If any selected event cannot be read, nothing is sent, because the flow deletes whatever is missing from the list.
+- To force a new email, delete the state file.
+- The details pass through your work mailbox unencrypted, and administrators may be able to read them.
+
 ---
 
 ## 🧪 Dry Run
@@ -662,6 +706,7 @@ docker-compose run --rm calendar-sync --import --dry-run
 calendar-sync/
 ├── src/
 │   ├── calendar_sync.py      # Entry script
+│   ├── busy_export.py        # Private copies in Outlook
 │   └── utils.py              # Core sync logic
 ├── tests/                    # pytest suite (no network or CalDAV server needed)
 ├── config.json               # Configuration
